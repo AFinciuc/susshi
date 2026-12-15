@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# sx: pick a personal SSH host (via fzf) and connect, or copy files to and from it.
+# Stick to bash 3.2 syntax: that is the only bash macOS ships.
+set -euo pipefail
+
+# install.sh links sx into a bin dir, so follow the link to find lib/ in the
+# clone. A loop, because the readlink of macOS before 12.3 has no -f.
+sx_self="${BASH_SOURCE[0]}"
+while [[ -L "$sx_self" ]]; do
+  sx_link="$(readlink "$sx_self")"
+  [[ "$sx_link" == /* ]] || sx_link="$(dirname "$sx_self")/$sx_link"
+  sx_self="$sx_link"
+done
+SX_LIB="$(cd "$(dirname "$sx_self")" && pwd)/lib"
+# The files only define functions, constants and empty state, and none reads
+# another file's value at load time, so the order does not matter.
+for sx_file in "$SX_LIB"/*.sh "$SX_LIB"/commands/*.sh; do
+  # shellcheck source=/dev/null
+  source "$sx_file"
+done
+unset sx_self sx_link sx_file
+
+main() {
+  case "${1:-}" in
+    -h|--help) usage ;;
+    -v|--version) version ;;
+    --menu) need_tty; menu ;;
+    --zsh) zsh_completion ;;
+    --info)
+      [[ $# -eq 2 ]] || die "usage: sx --info <alias>"
+      # Not on -t 1: the host pane runs this as an fzf preview into a pipe and
+      # keeps the colors. Without a terminal the reader is a script.
+      if has_tty; then host_info "$2"; else host_info "$2" | sed $'s/\033\\[[0-9;]*m//g'; fi ;;
+    # The reload of the host picker, see numbered_pick.
+    --rows) numbered_lines "${2:-}" ;;
+    -*) die "unknown option $1 (see sx --help)" ;;
+    *)
+      # A command of COMMANDS, else the TEXT of the host picker.
+      is_word_in "${1:-}" "$COMMAND_NAMES" || { cmd_connect "$@"; return; }
+      local name="$1"
+      shift
+      "cmd_$name" "$@"
+      ;;
+  esac
+}
+
+main "$@"

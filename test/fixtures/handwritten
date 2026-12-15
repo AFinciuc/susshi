@@ -1,0 +1,13 @@
+# my hosts
+Host	tabbed
+	HostName 1.2.3.4
+	user bob
+
+Host a b
+  HostName 5.6.7.8
+
+host=eqhost
+  hostname=7.7.7.7
+
+Host *.internal
+  User x
