@@ -26,10 +26,13 @@ fzf_script "- ^sx add <alias>"
 run --menu
 expect_eq "$OUT" "sx add <alias> <user@host> [-p <port>]" "--menu prints the whole command of the picked line"
 run -v
-expect_out "sx 0." "-v prints the version"
-expect_out "▄████▄ ▄████▄ ▄████▄    █ █" "-v prints three maki and chopsticks"
+expect_eq "$(head -1 <<< "$OUT")" "sx $(bash -c 'source "$1/config.sh"; echo "$SX_VERSION"' _ "$ROOT/lib")" "-v into a pipe starts with the version"
+expect_lacks "$OUT" "▄" "-v prints no logo into a pipe"
 expect_lacks "$OUT" $'\033[' "-v prints no colors into a pipe"
-expect_out "   ~/.ssh/config.d/susshi" "-v shows the config path with ~ for home"
+expect_out $'\n~/.ssh/config.d/susshi' "-v shows the config path with ~ for home"
+tty_version="$(script -q /dev/null "$SX" -v 2>/dev/null | tr -d '\r')"
+expect_has "$tty_version" "▀" "-v prints the logo in a terminal"
+expect_has "$tty_version" $'\033[1msx 0.' "-v prints the version in bold in a terminal"
 run --bogus
 expect_status 1 "an unknown option exits 1"
 expect_err "unknown option --bogus" "an unknown option is named"

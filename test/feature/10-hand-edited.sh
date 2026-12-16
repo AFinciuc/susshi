@@ -3,11 +3,12 @@ echo "a connect leaves a hand-edited block as it is"
 fresh
 printf 'Host odd\n\thostname=10.0.0.7\n  User "john doe"\n  # keep this note\n  Port 2200\n  Port 2201\n  ServerAliveInterval 30\n\n# header of next\nHost next\n  HostName 10.0.0.8\n' | write_config
 cp "$SX_CONFIG" "$HOME/odd.saved"
-# unmarked: the config without the lines a connect may write.
-unmarked() { grep -vE '# sx: last (login|failed) ' "$SX_CONFIG"; }
+# unmarked: the config without the header and the lines a connect may write.
+unmarked() { config | grep -vE '# sx: last (login|failed) '; }
 fzf_script "- ^odd "
 run
 expect_eq "$(unmarked)" "$(cat "$HOME/odd.saved")" "a connect changes no other line"
+expect_eq "$(top_of_config)" "$(header)" "a connect puts the header on top of a hand-written file"
 expect_eq "$(ssh -G -F "$SX_SSH_CONFIG" odd 2>/dev/null | grep '^user ')" "user john doe" "ssh still reads a quoted user after a connect"
 expect_has "$(config)" $'ServerAliveInterval 30\n  # sx: last login ' "the time follows the last setting of the block"
 touch "$HOME/ssh.refuse"

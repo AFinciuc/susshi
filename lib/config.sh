@@ -1,13 +1,20 @@
 # shellcheck shell=bash
 # Settings and constants that the other files read.
 
-SX_VERSION="0.11.0"
+SX_VERSION="0.12.0"
 # Hosts live as native Host stanzas, so `ssh alias` and `scp x alias:` work without sx.
 SX_CONFIG="${SX_CONFIG:-$HOME/.ssh/config.d/susshi}"
 # The config ssh reads. Overridable because ssh finds ~ through the passwd
 # entry, not $HOME, so a test with a fake HOME would otherwise read the real one.
 SX_SSH_CONFIG="${SX_SSH_CONFIG:-$HOME/.ssh/config}"
 SX_HISTFILE="${SX_HISTFILE:-$HOME/.zsh_history}"
+# The top of the host file, written on every save. An AI agent that reads the
+# file to find a host learns here that sx exists and which forms need no list.
+# shellcheck disable=SC2034 # save_config in storage.sh reads it.
+SX_HEADER='# Managed by sx, the SSH host manager. Run sx --help for every command.
+# Without a terminal: sx list [TAG] prints alias, user@host:port, tags and
+# "confirm"; sx get ALIAS PATH and sx put PATH ALIAS:DIR copy files.
+# A host marked confirm needs the user'"'"'s yes before any ssh, scp or upload.'
 
 # The commands of sx, one per line as NAME|SWITCH|ABOUT. main runs cmd_NAME,
 # the zsh completion offers NAME with ABOUT, and no alias may take NAME. With

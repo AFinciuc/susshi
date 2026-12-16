@@ -9,6 +9,8 @@ rm -f "$HOME/fzf.count" "$HOME/fzf.script"
 run_in $'PROD\n\n' tags
 expect_out "saved tag PROD" "sx tags without a tag asks for a new one"
 expect_has "$(config)" $'# sx: tag PROD\n\nHost prod-db' "a new tag goes above the first Host block"
+expect_eq "$(top_of_config)" "$(header)" "a new tag stays below the header"
+expect_eq "$(raw_config | grep -c '^# Managed by sx')" "1" "a new tag keeps one header"
 expect_lacks "$(config)" "PROD confirm" "a new tag does not ask before a connect by default"
 expect_eq "$(file_of fzf.count)" "1" "sx tags opens the list after the first tag"
 expect_has "$(file_of fzf.in.1)" "PROD   0 host(s)" "the tag list shows how many hosts have the tag"

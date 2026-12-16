@@ -18,8 +18,9 @@ cd susshi
   - `--dry-run` shows what it would do.
   - `--uninstall` removes the link, only when it points at this clone.
   - `SX_BIN_DIR=/some/dir` links somewhere else.
-- Add this line at the top of `~/.ssh/config`, before any `Host` block. sx never edits that file itself.
+- Add these lines at the top of `~/.ssh/config`, before any `Host` block. sx never edits that file itself. The comment tells a reader of the file, such as an AI agent, that sx manages these hosts.
   ```
+  # SSH hosts managed by sx, see sx --help
   Include ~/.ssh/config.d/susshi
   ```
 - Optional zsh completion, such as `sx web<TAB>`: add this line to `~/.zshrc` after `compinit`.
@@ -96,12 +97,14 @@ Without a terminal, sx opens no list. A command that needs one stops with status
 - `sx list [<tag>]` prints the alias, `user@host:port`, the tags or `-`, and `confirm` when a tag asks first.
 - `sx get <alias> <path> [<dir>]` and `sx put <path> <alias>:<dir>` copy without a list.
 - `ssh <alias> <command>` runs a command.
+- `sx --info <alias>` shows one host, and stops with status 1 for an unknown alias. `sx --help` lists every command.
 
-An upload to a host whose tag asks first stops with status 2. After the user agrees, run it again with `sx put --yes`. scp runs with `BatchMode=yes` and `ConnectTimeout=10`, so it fails instead of hanging. `SX_TTY=1` or `SX_TTY=0` overrides the terminal check.
+`sx --help` and `sx -v` print plain text into a pipe, without the logo. An upload to a host whose tag asks first stops with status 2. After the user agrees, run it again with `sx put --yes`. scp runs with `BatchMode=yes` and `ConnectTimeout=10`, so it fails instead of hanging. `SX_TTY=1` or `SX_TTY=0` overrides the terminal check.
 
 ## Storage
 
 - Hosts live as `Host` blocks in `~/.ssh/config.d/susshi`. Every edit first copies the file to `susshi.bak`.
+- Every save puts a comment header on top of the file. It names sx and its forms without a list, so an AI agent that reads the file finds them.
 - sx keeps its own data in `# sx:` comment lines, which ssh ignores: tag definitions, the tags of a host, the last login and the last failed connect.
 - `SX_CONFIG`, `SX_SSH_CONFIG` and `SX_HISTFILE` move the host file, the ssh config and the history file, for example in tests.
 

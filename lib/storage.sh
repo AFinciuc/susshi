@@ -161,7 +161,17 @@ save_config() {
   chmod 700 "$dir"
   [[ -f "$SX_CONFIG" && -z "${NO_BAK:-}" ]] && cp -p "$SX_CONFIG" "$SX_CONFIG.bak"
   tmp="$(mktemp "$dir/.susshi.XXXXXX")"
-  cat > "$tmp"
+  # SX_HEADER on top, then a blank line and the rest. Its old lines go first,
+  # with the blank lines after them, wherever they are: save_tags puts the tag
+  # lines above everything. Through ENVIRON, because the awk of macOS refuses
+  # a newline in -v.
+  SX_H="$SX_HEADER" awk '
+    BEGIN { n = split(ENVIRON["SX_H"], h, "\n"); for (i = 1; i <= n; i++) { head[h[i]] = 1; print h[i] } }
+    $0 in head { gap = 1; next }
+    /^[ \t]*$/ && (gap || !body) { next }
+    { gap = 0 }
+    !body { body = 1; print "" }
+    { print }' > "$tmp"
   chmod 600 "$tmp"
   mv -f "$tmp" "$SX_CONFIG"
 }

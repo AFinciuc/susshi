@@ -3,6 +3,9 @@ echo "add"
 fresh_with_host webapp webapp@198.51.100.230
 expect_status 0 "add exits 0"
 expect_eq "$(config)" $'Host webapp\n  HostName 198.51.100.230\n  User webapp' "add writes one Host block"
+expect_eq "$(top_of_config)" "$(header)" "add puts the header on top of a new host file"
+run add web2 w@10.0.0.9
+expect_eq "$(raw_config | grep -c '^# Managed by sx')" "1" "a second add keeps one header"
 expect_eq "$(resolved webapp hostname)" "198.51.100.230" "ssh resolves the alias to the host"
 expect_eq "$(resolved webapp user)" "webapp" "ssh picks up the user"
 expect_eq "$(resolved webapp port)" "22" "no -p leaves the default port"

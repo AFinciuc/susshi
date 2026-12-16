@@ -4,11 +4,11 @@
 usage() {
   local line rest cmd color tty=false
   [[ -t 1 ]] && tty=true
-  # Indented by one space, as in sx -v.
-  logo "$tty" | sed 's/^/ /'
-  echo
-  # Plain into a pipe, so grep and the tests read the bare text.
+  # Plain into a pipe, so grep, scripts and AI agents read only the text.
   if ! $tty; then usage_text; return; fi
+  # Indented by one space, as in sx -v.
+  logo | sed 's/^/ /'
+  echo
   # Commands in bold cyan and options in yellow, so they stand out from the text.
   while IFS= read -r line; do
     case "$line" in
@@ -76,10 +76,9 @@ logo_color() {
   case "$1" in N) echo 238 ;; R) echo 255 ;; S) echo 209 ;; T) echo 161 ;; W) echo 180 ;; esac
 }
 
-# logo true|false: the logo with or without colors. Without them it is the
-# bare shape, for a pipe.
+# logo: the logo in colors. Only a terminal gets it; a pipe gets plain text.
 logo() {
-  local color="$1" map="$LOGO" n rows top bottom i j t b line
+  local map="$LOGO" n rows top bottom i j t b line
   # Each maki gets salmon or tuna on its own, so all three can match.
   for n in 1 2 3; do
     if ((RANDOM % 2)); then map="${map//$n/S}"; else map="${map//$n/T}"; fi
@@ -91,10 +90,6 @@ logo() {
     for ((j = 0; j < ${#top}; j++)); do
       t="${top:j:1}" b="${bottom:j:1}"
       if [[ "$t" == . && "$b" == . ]]; then line="${line} "
-      elif ! $color; then
-        if [[ "$t" == . ]]; then line="${line}▄"
-        elif [[ "$b" == . ]]; then line="${line}▀"
-        else line="${line}█"; fi
       elif [[ "$t" == . ]]; then line="$line"$'\033[38;5;'"$(logo_color "$b")m▄"$'\033[0m'
       elif [[ "$b" == . ]]; then line="$line"$'\033[38;5;'"$(logo_color "$t")m▀"$'\033[0m'
       else line="$line"$'\033[38;5;'"$(logo_color "$t");48;5;$(logo_color "$b")m▀"$'\033[0m'
@@ -106,16 +101,17 @@ logo() {
 
 # The version shares a line with the logo, so `sx -v | grep 'sx '` finds it.
 version() {
-  local color=false bold="" off="" path="$SX_CONFIG" logo info i=0
+  local path="$SX_CONFIG" logo info i=0
   # Not ${path/#$HOME/~}: bash 3.2 and 5 disagree on the ~ in a replacement.
   if [[ "$path" == "$HOME"/* ]]; then path="~${path#"$HOME"}"; fi
-  # Checked here: inside the process substitution below, stdout is a pipe.
-  if [[ -t 1 ]]; then color=true bold=$'\033[1m' off=$'\033[0m'; fi
-  info=("${bold}sx $SX_VERSION${off}" "personal SSH hosts with fzf" "$path")
+  # Into a pipe only the text, one fact per line. Checked here: inside the
+  # process substitution below, stdout is a pipe.
+  if [[ ! -t 1 ]]; then printf 'sx %s\npersonal SSH hosts with fzf\n%s\n' "$SX_VERSION" "$path"; return; fi
+  info=($'\033[1m'"sx $SX_VERSION"$'\033[0m' "personal SSH hosts with fzf" "$path")
   while IFS= read -r logo; do
     printf ' %s   %s\n' "$logo" "${info[i]}"
     i=$((i + 1))
-  done < <(logo "$color")
+  done < <(logo)
 }
 
 die() { echo "sx: $*" >&2; exit 1; }
@@ -132,7 +128,7 @@ has_tty() {
 # need_tty: stop before a list that needs a terminal. Call it in the main
 # shell: a die inside the $(...) around fzf would only end that subshell.
 need_tty() {
-  has_tty || die "no terminal: use sx list, sx get <alias> <path>, sx put <path> <alias>:<dir> or ssh <alias> <command>"
+  has_tty || die "no terminal: use sx list, sx get <alias> <path>, sx put <path> <alias>:<dir> or ssh <alias> <command>; sx --info <alias> shows a host, sx --help every command"
 }
 
 # The help's example lines double as the menu, so the two never drift apart.

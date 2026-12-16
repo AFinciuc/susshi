@@ -100,3 +100,13 @@ Host dev
 EOF
 run list
 expect_eq "$OUT" $'dev    d@10.0.0.3   ACC,BACKUP\nprod   p@10.0.0.1   PROD         confirm\nweb    w@10.0.0.2   -' "confirm starts after the widest tags of all hosts"
+
+run --info fake
+expect_status 1 "--info of an unknown alias exits 1"
+expect_err "no host 'fake' (see sx list)" "--info of an unknown alias points to sx list"
+export SX_TTY=0
+run tags
+expect_err "sx --info <alias> shows a host, sx --help every command" "without a terminal sx names --info and --help"
+run --help
+expect_lacks "$OUT" "▄" "--help into a pipe prints no logo"
+expect_eq "$(head -1 <<< "$OUT")" "usage: sx [<query>] | sx <command> [args]" "--help into a pipe starts with the usage line"
