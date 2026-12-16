@@ -1,0 +1,36 @@
+---
+name: Bug report
+description: sx does something wrong or stops with an error.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: >-
+        The command you ran, what you expected and what sx did instead.
+        Paste any error text.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Replace real hostnames, users and IP addresses with examples.
+      placeholder: |
+        1. sx add web deploy@203.0.113.10
+        2. sx web
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: The output of these commands.
+      value: |
+        sx --version:
+        fzf --version:
+        bash --version | head -1:
+        OS and terminal:
+    validations:
+      required: true

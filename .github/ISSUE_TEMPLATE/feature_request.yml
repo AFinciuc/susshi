@@ -1,0 +1,19 @@
+---
+name: Feature request
+description: Ask for something sx does not do yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do
+      description: The task you want to get done, and how you do it now.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: >-
+        How sx could help. sx stays small, so say why this belongs in sx
+        and not in ssh config or a script.
