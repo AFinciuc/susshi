@@ -39,7 +39,15 @@ fzf_script() { printf '%s\n' "$@" > "$HOME/fzf.script"; }
 local_cwd() { mkdir -p "$WORK/cwd/site"; : > "$WORK/cwd/a:b.txt"; cd "$WORK/cwd"; }
 # What ssh makes of an alias, through the include sx writes.
 resolved() { ssh -G -F "$SX_SSH_CONFIG" "$1" 2>/dev/null | awk -v k="$2" '$1 == k { print $2; exit }'; }
-config() { cat "$SX_CONFIG" 2>/dev/null || true; }
+# config: the host file without the header sx writes on top and its blank
+# line, so a test compares only the hosts and tags. raw_config keeps it.
+config() { raw_config | awk 'NR == 1 && /^# Managed by sx/ { top = 1 } top { if ($0 == "") top = 0; next } { print }'; }
+raw_config() { cat "$SX_CONFIG" 2>/dev/null || true; }
+# header: SX_HEADER from lib/config.sh, with the blank line sx writes after it.
+header() { bash -c 'source "$1/config.sh"; printf "%s\n\n" "$SX_HEADER"' _ "$ROOT/lib"; }
+# top_of_config: as many lines from the top of the host file as header has.
+# The $(( )) drops the spaces that the wc of macOS puts before the number.
+top_of_config() { raw_config | head -n "$(($(header | wc -l)))"; }
 file_of() { cat "$HOME/$1" 2>/dev/null || true; }
 # keys_of N: the ? pane of fzf call N without its colors and bold.
 keys_of() { sed 's/\x1b\[[0-9;]*m//g' "$HOME/fzf.keys.$1" 2>/dev/null || true; }

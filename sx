@@ -28,6 +28,7 @@ main() {
     --zsh) zsh_completion ;;
     --info)
       [[ $# -eq 2 ]] || die "usage: sx --info <alias>"
+      alias_exists "$2" || die "no host '$2' (see sx list)"
       # Not on -t 1: the host pane runs this as an fzf preview into a pipe and
       # keeps the colors. Without a terminal the reader is a script.
       if has_tty; then host_info "$2"; else host_info "$2" | sed $'s/\033\\[[0-9;]*m//g'; fi ;;
